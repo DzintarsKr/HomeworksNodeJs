@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Простой чат на Socket.IO</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 500px;
+            margin: 40px auto;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        #messages {
+            list-style-type: none;
+            padding: 10px;
+            height: 250px;
+            overflow-y: auto;
+            border: 1px solid #ccc;
+            background: #f9f9f9;
+            margin-bottom: 15px;
+        }
+        #messages li {
+            padding: 6px 8px;
+            border-bottom: 1px solid #eee;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+        }
+        input {
+            flex: 1;
+            padding: 8px;
+            font-size: 14px;
+        }
+        button {
+            padding: 8px 16px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h2>Чат на Express и Socket.IO</h2>
+
+    <ul id="messages"></ul>
+
+    <div class="controls">
+        <input id="messageInput" type="text" placeholder="Введите сообщение..." autocomplete="off" />
+        <button id="sendBtn">Send Message</button>
+    </div>
+
+    <!-- Подключаем клиентскую библиотеку Socket.IO -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const messagesList = document.getElementById('messages');
+
+        // Функция добавления строки в область сообщений
+        function addMessageToScreen(text) {
+            const li = document.createElement('li');
+            li.textContent = text;
+            messagesList.appendChild(li);
+            messagesList.scrollTop = messagesList.scrollHeight;
+        }
+
+        // Отправка сообщения при нажатии кнопки "Send Message"
+        sendBtn.addEventListener('click', () => {
+            const text = messageInput.value.trim();
+            if (text) {
+                socket.emit('chat message', text);
+                messageInput.value = '';
+            }
+        });
+
+        // Также разрешаем отправку по нажатию Enter
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendBtn.click();
+            }
+        });
+
+        // Обработка подтверждения от сервера
+        socket.on('message confirmation', (confirmationText) => {
+            addMessageToScreen(confirmationText);
+        });
+    </script>
+</body>
+</html>
